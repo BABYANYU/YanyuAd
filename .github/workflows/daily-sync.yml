@@ -19,7 +19,11 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+      - name: Check upstream catalog availability
+        id: upstream
+        run: node scripts/check-upstream.mjs
       - name: Request a Cloudflare build through the connected repository
+        if: steps.upstream.outputs.ready == 'true'
         env:
           SYNC_REQUEST_ID: daily-${{ github.run_id }}-${{ github.run_attempt }}
           YANYUAD_PUBLIC_BASE_URL: ${{ vars.YANYUAD_PUBLIC_BASE_URL }}
@@ -28,6 +32,7 @@ jobs:
           git config user.email "253015402+BABYANYU@users.noreply.github.com"
           node scripts/request-sync.mjs
       - name: Verify the requested catalog reached the public site
+        if: steps.upstream.outputs.ready == 'true'
         env:
           SYNC_REQUEST_ID: daily-${{ github.run_id }}-${{ github.run_attempt }}
           YANYUAD_PUBLIC_BASE_URL: ${{ vars.YANYUAD_PUBLIC_BASE_URL }}
